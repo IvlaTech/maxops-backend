@@ -9,7 +9,8 @@ CLI предназначен для первоначального создан�
 Из корня репозитория выполните:
 
 ```bash
-docker compose exec api uv run --no-sync python -m app.cli create-user \
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml exec api uv run --no-sync python -m app.cli create-user \
   --username admin \
   --display-name "Главный администратор" \
   --role admin
@@ -22,7 +23,8 @@ CLI запросит пароль дважды через скрытый вво�
 Для роли администратора конкретного магазина укажите UUID активного магазина:
 
 ```bash
-docker compose exec api uv run --no-sync python -m app.cli create-user \
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml exec api uv run --no-sync python -m app.cli create-user \
   --username store1 \
   --display-name "Администратор магазина 1" \
   --role tenant \
@@ -33,7 +35,8 @@ docker compose exec api uv run --no-sync python -m app.cli create-user \
 сводки организации). Для них `--tenant-id` не указывается:
 
 ```bash
-docker compose exec api uv run --no-sync python -m app.cli create-user \
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml exec api uv run --no-sync python -m app.cli create-user \
   --username worker1 \
   --display-name "Исполнитель 1" \
   --role master
@@ -49,7 +52,7 @@ docker compose exec api uv run --no-sync python -m app.cli create-user \
 
 ## Создать пользователя при локальной разработке
 
-Из каталога `backend/`, с установленными зависимостями и настроенным
+Из корня репозитория, с установленными зависимостями и настроенным
 `DATABASE_URL`:
 
 ```bash

@@ -9,13 +9,15 @@ FastAPI backend приложения «Максимум Операции». API 
 
 ## Быстрый запуск через Docker Compose
 
-Нужны Docker Engine и Docker Compose v2. Для запуска опубликованного образа
-используйте шаги входа в GHCR и настройки `.env` из [корневого README](../README.md),
-затем выполните из корня репозитория:
+Нужны Docker Engine и Docker Compose v2. Скопируйте
+`deploy-example/.env.example` в `deploy-example/.env` и замените демонстрационные
+секреты. Затем из корня репозитория выполните:
 
 ```bash
-docker compose pull api
-docker compose up -d
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml pull api
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml up -d
 ```
 
 Для `POSTGRES_PASSWORD` используйте только латинские буквы и цифры: значение
@@ -29,9 +31,12 @@ Compose запускает PostgreSQL и API, применяет миграци�
 просмотра создаётся миниатюра. Срок хранения фото по умолчанию — 7 дней;
 главный администратор может изменить его в веб-панели на 30, 90 или 365 дней.
 Очистка выполняется фоновым заданием примерно раз в час.
-Если нужно собрать образ локально из исходников, выполните
-`docker compose up --build -d`; GitHub Actions публикует `latest` и commit SHA
-в GHCR после успешных тестов для push в `main`.
+Если нужно собрать образ локально из исходников, выполните:
+
+```bash
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml up --build -d
+```
 
 Проверка: `curl --fail http://127.0.0.1:8000/api/v1/health`. Swagger UI:
 `http://127.0.0.1:8000/docs`.
@@ -42,7 +47,8 @@ Compose запускает PostgreSQL и API, применяет миграци�
 12 символов:
 
 ```bash
-docker compose exec api uv run --no-sync python -m app.cli create-user \
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml exec api uv run --no-sync python -m app.cli create-user \
   --username admin --display-name "Администратор" --role admin
 ```
 
@@ -54,7 +60,8 @@ docker compose exec api uv run --no-sync python -m app.cli create-user \
 Для пользователя `tenant` передайте UUID активного магазина:
 
 ```bash
-docker compose exec api uv run --no-sync python -m app.cli create-user \
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml exec api uv run --no-sync python -m app.cli create-user \
   --username tenant1 --display-name "Магазин 1" --role tenant \
   --tenant-id <UUID-магазина>
 ```
@@ -64,9 +71,8 @@ docker compose exec api uv run --no-sync python -m app.cli create-user \
 
 ## Локальная разработка и тесты
 
-Требуются Python 3.12+ и `uv`. В `backend/.env` или переменных окружения
-задайте `DATABASE_URL`, `JWT_SECRET_KEY` и `UPLOAD_DIR`, затем из каталога
-`backend/` выполните:
+Требуются Python 3.12+ и `uv`. Задайте `DATABASE_URL`, `JWT_SECRET_KEY` и
+`UPLOAD_DIR` через переменные окружения, затем из корня репозитория выполните:
 
 ```bash
 uv sync --locked
@@ -87,5 +93,12 @@ uv run pytest
 
 Для production оставьте API доступным только локально за reverse proxy с
 HTTPS. Замените демонстрационные секреты, настройте firewall и резервное
-копирование PostgreSQL вместе с каталогом фото. `docker compose down` сохраняет
-volumes; `docker compose down -v` удаляет их.
+копирование PostgreSQL вместе с каталогом фото. Чтобы остановить сервисы,
+сохранив volumes, выполните:
+
+```bash
+docker compose --env-file deploy-example/.env \
+  -f deploy-example/compose.yaml down
+```
+
+`down -v` удаляет volumes вместе с данными.
